@@ -1,0 +1,100 @@
+services:
+  # ── FastAPI Application ──────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: synapse_api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://synapse:synapse@db:5432/synapse_db
+      - DATABASE_URL_SYNC=postgresql://synapse:synapse@db:5432/synapse_db
+      - REDIS_URL=redis://redis:6379/0
+      - ARQ_REDIS_URL=redis://redis:6379/1
+      - SECRET_KEY=dev-secret-key-change-in-production
+      - APP_ENV=development
+      - APP_DEBUG=true
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    command: >
+      sh -c "
+        alembic upgrade head &&
+        python scripts/seed_questions.py &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    networks:
+      - synapse_net
+
+  # ── ARQ Background Worker ────────────────────────────────────────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: synapse_worker
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://synapse:synapse@db:5432/synapse_db
+      - DATABASE_URL_SYNC=postgresql://synapse:synapse@db:5432/synapse_db
+      - REDIS_URL=redis://redis:6379/0
+      - ARQ_REDIS_URL=redis://redis:6379/1
+      - SECRET_KEY=dev-secret-key-change-in-production
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    command: arq app.workers.arq_settings.WorkerSettings
+    networks:
+      - synapse_net
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: synapse_db
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_PASSWORD: synapse
+      POSTGRES_DB: synapse_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse -d synapse_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - synapse_net
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: synapse_redis
+    ports:
+      - "6380:6379"    # 6380 externally to avoid conflict with system Redis
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - synapse_net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  synapse_net:
+    driver: bridge
