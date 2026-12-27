@@ -33,3 +33,7 @@ Backend for Synapse, a real-time competitive medical quiz platform: FastAPI, Pos
 3. Config comes from `.env` (see `.env.example`); never commit real values.
 4. Schema changes go through an Alembic migration in the same PR.
 5. The default branch is `dev`. Branch per change named `<type>/<YYYY-MM-DD>_dev/<short-description>`, PR into `dev`.
+
+## TODO
+
+`TODO.md` tracks this repo's feature and implementation work. Check it before starting work, and keep it current: every entry says why it is needed, when it is needed, and its timeline.
