@@ -9,13 +9,13 @@ Responsibilities:
   - Answer evaluation
 """
 import uuid
-from datetime import UTC, datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.quiz_session import QuizSession
 from app.models.attempt import Attempt
 from app.models.question import Question
+from app.schemas.question import QuestionPublic
 from app.schemas.quiz import QuizSessionCreate, AnswerSubmit, AnswerResult
 from app.services.question_service import QuestionService
 from app.utils.enums import SessionStatus, SessionType
@@ -148,12 +148,10 @@ class QuizEngine:
             session.status = SessionStatus.COMPLETED
         else:
             # Load next question (returned in response — no extra round-trip needed)
-            from app.services.question_service import QuestionService  # local to avoid circular
             next_id = uuid.UUID(session.question_ids[session.current_index])
             next_q_map = await QuestionService.fetch_by_ids(db, [next_id])
             next_question_model = next_q_map.get(next_id)
             if next_question_model:
-                from app.schemas.question import QuestionPublic
                 next_question = QuestionPublic.model_validate(next_question_model)
 
         result = AnswerResult(

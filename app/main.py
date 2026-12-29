@@ -45,13 +45,12 @@ def create_app() -> FastAPI:
     )
 
     # ── CORS ──────────────────────────────────────────────────────────────────
-    # Development: allow all origins. Tighten in production.
+    # Development: allow all origins. Production: read comma-separated CORS_ORIGINS.
+    prod_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"] if settings.app_debug else [
-            "https://synapse.yourapp.com",
-        ],
-        allow_credentials=True,
+        allow_origins=["*"] if settings.app_debug else prod_origins,
+        allow_credentials=not settings.app_debug,
         allow_methods=["*"],
         allow_headers=["*"],
     )

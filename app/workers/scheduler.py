@@ -2,7 +2,7 @@
 Synapse – ARQ Scheduled Jobs (Cron)
 Periodic maintenance tasks run by the ARQ worker on schedule.
 """
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from redis.asyncio import Redis
 
@@ -20,12 +20,9 @@ async def reset_weekly_leaderboard(ctx: dict) -> None:
     redis: Redis = ctx["redis"]
     now = datetime.now(UTC)
 
-    # Previous week
-    prev_week = now.isocalendar().week - 1
-    prev_year = now.year
-    if prev_week == 0:
-        prev_week = 52
-        prev_year -= 1
+    # Previous ISO week (handles 53-week years correctly)
+    prev_iso = (now - timedelta(days=7)).isocalendar()
+    prev_year, prev_week = prev_iso.year, prev_iso.week
 
     prev_key = weekly_leaderboard_key(prev_year, prev_week)
 

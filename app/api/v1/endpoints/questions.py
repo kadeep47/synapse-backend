@@ -1,9 +1,8 @@
 """
 Synapse – Question Endpoints
-POST /questions          (admin: add question)
+POST /questions          (authenticated: add question)
 GET  /questions          (list/filter questions)
-GET  /questions/{id}     (single question with answer – admin)
-GET  /questions/random   (random question for practice)
+GET  /questions/{id}     (single question with answer)
 """
 import uuid
 
@@ -11,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 
 from app.core.dependencies import DBSession, CurrentUserID
 from app.services.question_service import QuestionService
-from app.schemas.question import QuestionCreate, QuestionPublic, QuestionWithAnswer, QuestionFilter
+from app.schemas.question import QuestionCreate, QuestionPublic, QuestionWithAnswer
 from app.utils.enums import Difficulty
 
 router = APIRouter(prefix="/questions", tags=["Questions"])

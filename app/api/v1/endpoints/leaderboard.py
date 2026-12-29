@@ -10,7 +10,7 @@ from fastapi import APIRouter, Query
 from app.core.dependencies import RedisClient, CurrentUserID
 from app.core.config import settings
 from app.services.leaderboard_service import LeaderboardService
-from app.utils.helpers import weekly_leaderboard_key, topic_leaderboard_key
+from app.utils.helpers import weekly_leaderboard_key
 from datetime import UTC, datetime
 
 router = APIRouter(prefix="/leaderboard", tags=["Leaderboard"])

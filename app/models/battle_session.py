@@ -7,7 +7,7 @@ States: waiting → active → scoring → completed | cancelled
 """
 import uuid
 
-from sqlalchemy import Enum as SAEnum, Float, ForeignKey, Integer
+from sqlalchemy import Enum as SAEnum, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 

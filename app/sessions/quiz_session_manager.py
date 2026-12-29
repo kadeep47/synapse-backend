@@ -9,11 +9,9 @@ import json
 import uuid
 
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.quiz_session import QuizSession
 from app.utils.constants import REDIS_SESSION_PREFIX
-from app.utils.enums import SessionStatus
 
 
 SESSION_TTL_SECONDS = 60 * 60 * 2  # 2 hours

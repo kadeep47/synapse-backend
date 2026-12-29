@@ -2,10 +2,8 @@
 Synapse – Question Model
 Supports multi-answer questions, multi-topic tagging, and AI-ready explanations.
 """
-import uuid
-
 from sqlalchemy import Enum as SAEnum, String, Text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base

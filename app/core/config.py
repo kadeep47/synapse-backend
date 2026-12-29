@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     app_title: str = "Synapse API"
     app_version: str = "0.1.0"
     app_description: str = "Real-time competitive gamified medical quiz platform"
+    cors_origins: str = ""  # Comma-separated allowed origins for production
 
     # ── Database ─────────────────────────────────────────────────────────────
     database_url: str = "postgresql+asyncpg://synapse:synapse@localhost:5432/synapse_db"

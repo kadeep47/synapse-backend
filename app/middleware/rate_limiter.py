@@ -4,8 +4,10 @@ Redis-backed sliding window rate limiting per user (or IP for unauthenticated).
 Applied globally via FastAPI middleware.
 """
 import time
+import uuid
 
 from fastapi import Request, Response
+from jose import jwt
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
@@ -44,10 +46,10 @@ class RateLimiterMiddleware(BaseHTTPMiddleware):
         window = settings.rate_limit_window_seconds
         limit = settings.rate_limit_requests
 
-        # Sliding window via sorted set
+        # Sliding window via sorted set (unique member per request avoids same-timestamp collisions)
         pipe = redis.pipeline()
         pipe.zremrangebyscore(key, 0, now - window)
-        pipe.zadd(key, {str(now): now})
+        pipe.zadd(key, {f"{now}:{uuid.uuid4().hex}": now})
         pipe.zcard(key)
         pipe.expire(key, window)
         results = await pipe.execute()
@@ -74,9 +76,8 @@ class RateLimiterMiddleware(BaseHTTPMiddleware):
         auth = request.headers.get("Authorization", "")
         if auth.startswith("Bearer "):
             try:
-                from jose import jwt as _jwt
                 token = auth[7:]
-                payload = _jwt.decode(
+                payload = jwt.decode(
                     token,
                     settings.secret_key,
                     algorithms=[settings.algorithm],

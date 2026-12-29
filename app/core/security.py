@@ -62,15 +62,12 @@ def decode_access_token(token: str) -> dict:
     Decode and validate a JWT access token.
     Raises JWTError if invalid or expired.
     """
-    try:
-        payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
-        )
-        if payload.get("type") != "access":
-            raise JWTError("Invalid token type")
-        return payload
-    except JWTError:
-        raise
+    payload = jwt.decode(
+        token, settings.secret_key, algorithms=[settings.algorithm]
+    )
+    if payload.get("type") != "access":
+        raise JWTError("Invalid token type")
+    return payload
 
 
 # ── Token Revocation (Redis) ──────────────────────────────────────────────────

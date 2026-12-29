@@ -1,7 +1,6 @@
 """
 Synapse – Analytics Service
 Aggregates attempt data to produce per-user statistics.
-Called by ARQ workers — not directly on API requests.
 """
 import uuid
 

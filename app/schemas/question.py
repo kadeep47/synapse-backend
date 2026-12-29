@@ -2,11 +2,10 @@
 Synapse – Question Schemas (Pydantic v2)
 """
 import uuid
-from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.utils.enums import Difficulty, ExplanationType, TopicTag
+from app.utils.enums import Difficulty, ExplanationType
 
 
 class AnswerOption(BaseModel):

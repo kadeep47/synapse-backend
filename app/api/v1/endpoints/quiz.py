@@ -9,11 +9,15 @@ GET  /quiz/sessions/{id}/result   (get final result)
 POST /quiz/speedrun          (start a speedrun session)
 """
 import uuid
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, status
+from sqlalchemy import func, select
 
 from app.core.dependencies import DBSession, RedisClient, CurrentUserID
 from app.middleware.anti_cheat import check_duplicate_attempt, mark_attempt_submitted, validate_time_taken
+from app.models.attempt import Attempt
+from app.models.quiz_session import QuizSession
 from app.services.quiz_engine import QuizEngine
 from app.services.question_service import QuestionService
 from app.services.speedrun_service import SpeedRunService
@@ -24,12 +28,20 @@ from app.schemas.quiz import (
 )
 from app.schemas.question import QuestionPublic
 from app.utils.enums import SessionStatus, SessionType
-from sqlalchemy import select
-from app.models.quiz_session import QuizSession
-from app.models.attempt import Attempt
-from sqlalchemy import func
 
 router = APIRouter(prefix="/quiz", tags=["Quiz"])
+
+
+def _to_session_public(session: QuizSession) -> QuizSessionPublic:
+    return QuizSessionPublic(
+        id=session.id,
+        session_type=session.session_type,
+        status=session.status,
+        current_index=session.current_index,
+        total_questions=len(session.question_ids),
+        score=session.score,
+        created_at=session.created_at,
+    )
 
 
 @router.post("/sessions", response_model=QuizSessionPublic, status_code=status.HTTP_201_CREATED)
@@ -49,15 +61,7 @@ async def start_session(
     manager = QuizSessionManager(redis)
     await manager.cache_session(session)
 
-    return QuizSessionPublic(
-        id=session.id,
-        session_type=session.session_type,
-        status=session.status,
-        current_index=session.current_index,
-        total_questions=len(session.question_ids),
-        score=session.score,
-        created_at=session.created_at,
-    )
+    return _to_session_public(session)
 
 
 @router.get("/sessions/{session_id}", response_model=QuizSessionPublic)
@@ -73,15 +77,7 @@ async def get_session(session_id: uuid.UUID, current_user_id: CurrentUserID, db:
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-    return QuizSessionPublic(
-        id=session.id,
-        session_type=session.session_type,
-        status=session.status,
-        current_index=session.current_index,
-        total_questions=len(session.question_ids),
-        score=session.score,
-        created_at=session.created_at,
-    )
+    return _to_session_public(session)
 
 
 @router.get("/sessions/{session_id}/question", response_model=QuestionPublic)
@@ -186,7 +182,7 @@ async def submit_answer(
             session_id=str(session.id),
             session_type=session.session_type.value,
             total_score=session.score,
-            topics=list(set(t for t in question.topic_tags)),
+            topics=list(set(question.topic_tags)),
         )
         # Invalidate Redis cache
         await manager.invalidate(session.id)
@@ -236,14 +232,13 @@ async def get_session_result(
     stats = await db.execute(
         select(
             func.count(Attempt.id).label("total"),
-            func.sum(func.cast(Attempt.is_correct, type_=None)).label("correct"),
+            func.count(Attempt.id).filter(Attempt.is_correct.is_(True)).label("correct"),
         ).where(Attempt.quiz_session_id == session_id)
     )
     row = stats.one()
     total = row.total or 0
     correct = int(row.correct or 0)
 
-    from datetime import UTC, datetime
     elapsed = (datetime.now(UTC) - session.created_at.replace(tzinfo=UTC)).total_seconds()
 
     return SessionResult(
@@ -277,12 +272,4 @@ async def start_speedrun(
     manager = QuizSessionManager(redis)
     await manager.cache_session(session)
 
-    return QuizSessionPublic(
-        id=session.id,
-        session_type=session.session_type,
-        status=session.status,
-        current_index=session.current_index,
-        total_questions=len(session.question_ids),
-        score=session.score,
-        created_at=session.created_at,
-    )
+    return _to_session_public(session)

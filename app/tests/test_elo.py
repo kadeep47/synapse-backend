@@ -1,7 +1,6 @@
 """
 Tests – ELO Service (Pure Unit Tests)
 """
-import pytest
 from app.services.elo_service import calculate_elo_change, calculate_expected_score
 
 

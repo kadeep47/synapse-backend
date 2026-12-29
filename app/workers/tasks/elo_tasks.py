@@ -4,10 +4,11 @@ Processes battle_finished events and updates player ELO ratings.
 """
 import uuid
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from app.core.database import AsyncSessionFactory
-from app.services.elo_service import update_ratings
+from app.models.user import User
+from app.services.elo_service import calculate_elo_change
 from app.services.battle_service import BattleService
 from app.utils.enums import BattleStatus
 
@@ -33,9 +34,7 @@ async def process_battle_finished(ctx: dict, payload: dict) -> None:
         if not session:
             return
 
-        # Get ELO before update (for Match record)
-        from sqlalchemy import select
-        from app.models.user import User
+        # Load both players once to record before/after ELO without a second query
         result = await db.execute(
             select(User).where(User.id.in_([winner_id, loser_id]))
         )
@@ -47,8 +46,10 @@ async def process_battle_finished(ctx: dict, payload: dict) -> None:
 
         elo_before = {winner_id: winner.elo_rating, loser_id: loser.elo_rating}
 
-        # Update ELO
-        winner_new_elo, loser_new_elo = await update_ratings(db, winner_id, loser_id)
+        winner_delta, loser_delta = calculate_elo_change(winner.elo_rating, loser.elo_rating)
+        winner.elo_rating = max(0, winner.elo_rating + winner_delta)
+        loser.elo_rating = max(0, loser.elo_rating + loser_delta)
+        winner_new_elo, loser_new_elo = winner.elo_rating, loser.elo_rating
 
         # Record match
         await BattleService.record_match(
