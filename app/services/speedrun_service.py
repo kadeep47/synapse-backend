@@ -15,7 +15,7 @@ from app.models.quiz_session import QuizSession
 from app.schemas.quiz import QuizSessionCreate, SessionResult
 from app.services.quiz_engine import QuizEngine
 from app.utils.constants import SPEEDRUN_SESSION_DURATION_SECONDS
-from app.utils.enums import SessionStatus, SessionType
+from app.utils.enums import SessionType
 
 
 class SpeedRunService:

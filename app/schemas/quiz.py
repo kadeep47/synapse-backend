@@ -8,7 +8,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.utils.enums import Difficulty, SessionStatus, SessionType
-from app.schemas.question import QuestionPublic, QuestionWithAnswer
+from app.schemas.question import QuestionPublic
 
 
 class QuizSessionCreate(BaseModel):

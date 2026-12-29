@@ -3,7 +3,7 @@ Synapse – ORM Base Mixin
 All models get id, created_at, updated_at for free.
 """
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 
 from sqlalchemy import DateTime, func
 from sqlalchemy.dialects.postgresql import UUID

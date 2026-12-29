@@ -5,7 +5,7 @@ A session is NOT a request — it is a persistent game state.
 """
 import uuid
 
-from sqlalchemy import Enum as SAEnum, Float, ForeignKey, Integer, String
+from sqlalchemy import Enum as SAEnum, Float, ForeignKey, Integer
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

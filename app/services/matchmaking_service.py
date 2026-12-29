@@ -5,17 +5,7 @@ Handles ELO-based player pairing, queue management, and bot fallback.
 Current state: structured interface with stubs.
 Future: Wire to Redis queues and WebSocket matchmaking notifications.
 """
-import uuid
-from datetime import UTC, datetime
-
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.utils.constants import (
-    MATCHMAKING_ELO_RANGE_INITIAL,
-    MATCHMAKING_ELO_RANGE_EXPAND,
-    MATCHMAKING_MAX_WAIT_SECONDS,
-)
 
 
 class MatchmakingService:

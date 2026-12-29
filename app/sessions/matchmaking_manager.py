@@ -4,7 +4,6 @@ Redis-based queue state manager for matchmaking.
 Complements MatchmakingService (business logic) with Redis operations.
 """
 import json
-import uuid
 from datetime import UTC, datetime
 
 from redis.asyncio import Redis

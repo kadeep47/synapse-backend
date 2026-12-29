@@ -4,19 +4,12 @@ POST /auth/register
 POST /auth/login
 POST /auth/refresh
 POST /auth/logout
-GET  /auth/sessions  (list active device sessions)
 """
-import uuid
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, HTTPException, status
 
 from app.core.dependencies import DBSession, RedisClient, CurrentUserID
-from app.core.security import decode_access_token, revoke_access_token
-from app.core.config import settings
 from app.services.user_service import UserService
-from app.schemas.auth import LoginRequest, TokenPair, RefreshRequest, LogoutRequest, DeviceSessionPublic
+from app.schemas.auth import LoginRequest, TokenPair, RefreshRequest, LogoutRequest
 from app.schemas.user import UserCreate, UserPublic
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -67,10 +60,8 @@ async def logout(
 ):
     """
     Logout current device session.
-    Revokes the access token in Redis and invalidates the device session.
+    Invalidates the device session if refresh_token is supplied.
     """
-    from fastapi import Request
-    # Note: Access token revocation requires the JTI from the current token
-    # The JTI is embedded in the token — middleware already validated it
+    # TODO: revoke the current access token JTI in Redis once raw token/JTI is passed via dependency
     if data.refresh_token:
         await UserService.logout_device(db, data.refresh_token, "web")

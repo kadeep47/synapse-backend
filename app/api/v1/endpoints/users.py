@@ -7,11 +7,11 @@ GET  /users/me/sessions (active device sessions)
 """
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
 from app.core.dependencies import DBSession, CurrentUserID
-from app.models.user import User, DeviceSession
+from app.models.user import DeviceSession
 from app.services.user_service import UserService
 from app.schemas.user import UserPublic, UserUpdate, UserProfile
 from app.schemas.auth import DeviceSessionPublic

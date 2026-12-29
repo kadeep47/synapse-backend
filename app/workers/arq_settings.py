@@ -11,15 +11,7 @@ from app.core.config import settings
 
 def get_redis_settings() -> RedisSettings:
     """Parse Redis DSN for ARQ (different pool from main app)."""
-    url = settings.arq_redis_url
-    # arq expects host/port/db separately; parse from URL
-    import urllib.parse
-    parsed = urllib.parse.urlparse(url)
-    return RedisSettings(
-        host=parsed.hostname or "localhost",
-        port=parsed.port or 6379,
-        database=int(parsed.path.lstrip("/") or "0"),
-    )
+    return RedisSettings.from_dsn(settings.arq_redis_url)
 
 
 class WorkerSettings:

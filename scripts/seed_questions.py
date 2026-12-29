@@ -6,7 +6,7 @@ Seeds the database with real medical quiz questions across multiple topics.
 Run with:
     python scripts/seed_questions.py
 
-Requires DATABASE_URL_SYNC to be set in .env
+Requires DATABASE_URL to be set in .env
 """
 import asyncio
 import sys
@@ -15,12 +15,13 @@ import os
 # Ensure project root is in path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from app.core.config import settings
 # Import ALL models so SQLAlchemy can resolve relationships
 from app.db.base import *  # noqa: F401, F403
 from app.models.question import Question
-from app.utils.enums import Difficulty, ExplanationType
+from app.utils.enums import ExplanationType
 
 QUESTIONS = [
     # ── ANATOMY ──────────────────────────────────────────────────────────────
@@ -485,38 +486,37 @@ async def seed():
     engine = create_async_engine(settings.database_url, echo=False)
     Session = async_sessionmaker(engine, expire_on_commit=False)
 
-    async with Session() as session:
-        # Check if already seeded
-        from sqlalchemy import select, func
-        count_result = await session.execute(select(func.count(Question.id)))
-        existing = count_result.scalar()
-        if existing > 0:
-            print(f"✓ Database already has {existing} questions. Use --force flag to re-seed.")
-            return
+    try:
+        async with Session() as session:
+            # Check if already seeded
+            count_result = await session.execute(select(func.count(Question.id)))
+            existing = count_result.scalar() or 0
+            if existing > 0:
+                print(f"✓ Database already has {existing} questions. Skipping seed.")
+                return
 
-        print(f"Seeding {len(QUESTIONS)} questions...")
-        for i, q_data in enumerate(QUESTIONS):
-            question = Question(
-                question_text=q_data["question_text"],
-                options=q_data["options"],
-                correct_answers=q_data["correct_answers"],
-                difficulty=q_data["difficulty"],
-                topic_tags=q_data["topic_tags"],
-                explanation_text=q_data.get("explanation_text"),
-                explanation_type=ExplanationType.STATIC,
-                is_active=True,
-            )
-            session.add(question)
+            print(f"Seeding {len(QUESTIONS)} questions...")
+            for i, q_data in enumerate(QUESTIONS):
+                question = Question(
+                    question_text=q_data["question_text"],
+                    options=q_data["options"],
+                    correct_answers=q_data["correct_answers"],
+                    difficulty=q_data["difficulty"],
+                    topic_tags=q_data["topic_tags"],
+                    explanation_text=q_data.get("explanation_text"),
+                    explanation_type=ExplanationType.STATIC,
+                    is_active=True,
+                )
+                session.add(question)
 
-            if (i + 1) % 10 == 0:
-                print(f"  ... {i + 1}/{len(QUESTIONS)} added")
+                if (i + 1) % 10 == 0:
+                    print(f"  ... {i + 1}/{len(QUESTIONS)} added")
 
-        await session.commit()
-        print(f"\n✅ Successfully seeded {len(QUESTIONS)} questions!")
-
-    await engine.dispose()
+            await session.commit()
+            print(f"\n✅ Successfully seeded {len(QUESTIONS)} questions!")
+    finally:
+        await engine.dispose()
 
 
 if __name__ == "__main__":
-    import sys
     asyncio.run(seed())

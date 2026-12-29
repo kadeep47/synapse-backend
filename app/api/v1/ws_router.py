@@ -1,6 +1,6 @@
 """
 Synapse – WebSocket Router
-Mounts all WebSocket handlers under /api/v1/ws
+Mounts all WebSocket handlers (/ws/battle/{battle_id}, /ws/matchmaking)
 """
 from fastapi import APIRouter
 

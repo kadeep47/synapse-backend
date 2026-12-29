@@ -162,7 +162,7 @@ The API will be live at **http://localhost:8000**
 ### 1. Create virtual environment
 
 ```bash
-cd /home/koireader/Desktop/ka/synapse
+cd synapse-backend
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -443,6 +443,11 @@ synapse/
 ├── Dockerfile
 ├── alembic.ini
 ├── pyproject.toml
+├── AGENTS.md
+├── CLAUDE.md
+├── TODO.md
+├── CHANGELOG.md
+├── docs/
 └── .env.example
 ```
 
@@ -452,6 +457,8 @@ synapse/
 
 | Variable | Default | Description |
 |---|---|---|
+| `APP_DEBUG` | `true` | Enables debug mode and wildcard CORS |
+| `CORS_ORIGINS` | `""` | Comma-separated allowed origins when `APP_DEBUG=false` |
 | `DATABASE_URL` | `postgresql+asyncpg://...` | Async DB URL (asyncpg) |
 | `DATABASE_URL_SYNC` | `postgresql://...` | Sync DB URL (Alembic only) |
 | `REDIS_URL` | `redis://localhost:6379/0` | Main Redis |
